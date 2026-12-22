@@ -3,7 +3,7 @@ import { UserRole } from "@prisma/client";
 export type IRegisterUser = {
   firstName?: string;
   lastName?: string;
-  email: string;
+  email?: string;
   password: string;
   phone?: string;
   profileImage?: string;
@@ -11,7 +11,9 @@ export type IRegisterUser = {
 };
 
 export type ILoginUser = {
-  email: string;
+  email?: string;
+  phone?: string;
+  identifier?: string;
   password: string;
 };
 

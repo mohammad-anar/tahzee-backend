@@ -5,11 +5,11 @@ import path from "path";
 import ApiError from "../utils/ApiError.js";
 import { StatusCodes } from "http-status-codes";
 
-export const fileUploadHandler = () => {
+export const fileUploadHandler = (subFolder = "image") => {
   const baseUploadDir = path.join(process.cwd(), "uploads");
 
   if (!fs.existsSync(baseUploadDir)) {
-    fs.mkdirSync(baseUploadDir);
+    fs.mkdirSync(baseUploadDir, { recursive: true });
   }
 
   const createFolder = (folderPath: string) => {
@@ -19,13 +19,23 @@ export const fileUploadHandler = () => {
   };
 
   const storage = multer.diskStorage({
-    destination: (req, file, cb) => {
-      let uploadDir;
+    destination: (_req, file, cb) => {
+      let uploadDir: string;
       switch (file.fieldname) {
-        case "image":
+        case "primaryImage1":
+        case "primaryImage2":
+        case "galleryImages":
+          uploadDir = path.join(baseUploadDir, "products");
+          break;
+        case "bannerImage":
+          uploadDir = path.join(baseUploadDir, "banners");
+          break;
         case "profileImage":
         case "avatar":
-          uploadDir = path.join(baseUploadDir, "image");
+          uploadDir = path.join(baseUploadDir, "avatars");
+          break;
+        case "image":
+          uploadDir = path.join(baseUploadDir, subFolder);
           break;
         case "media":
         case "video":
@@ -36,31 +46,34 @@ export const fileUploadHandler = () => {
           uploadDir = path.join(baseUploadDir, "doc");
           break;
         default:
-          uploadDir = baseUploadDir;
+          uploadDir = path.join(baseUploadDir, subFolder);
       }
       createFolder(uploadDir);
       cb(null, uploadDir);
     },
-    filename: (req, file, cb) => {
+    filename: (_req, file, cb) => {
       const fileExt = path.extname(file.originalname);
-      const fileName =
-        file.originalname
-          .replace(fileExt, "")
-          .toLowerCase()
-          .split(" ")
-          .join("-") +
-        "-" +
-        Date.now();
-      cb(null, fileName + fileExt);
+      const baseName = file.originalname
+        .replace(fileExt, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/(^-|-$)/g, "");
+      const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e6)}`;
+      cb(null, `${baseName || "file"}-${uniqueSuffix}${fileExt}`);
     },
   });
 
-  const filterFilter = (req: Request, file: any, cb: any) => {
-    if (
-      file.fieldname === "image" ||
-      file.fieldname === "profileImage" ||
-      file.fieldname === "avatar"
-    ) {
+  const fileFilter = (_req: Request, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
+    const imageFields = [
+      "image",
+      "profileImage",
+      "avatar",
+      "primaryImage1",
+      "primaryImage2",
+      "galleryImages",
+      "bannerImage",
+    ];
+    if (imageFields.includes(file.fieldname)) {
       if (
         file.mimetype === "image/jpeg" ||
         file.mimetype === "image/png" ||
@@ -72,8 +85,8 @@ export const fileUploadHandler = () => {
         cb(
           new ApiError(
             StatusCodes.BAD_REQUEST,
-            "Only .jpeg, .png, .jpg, .webp file supported",
-          ),
+            "Only .jpeg, .png, .jpg, .webp files are supported",
+          ) as unknown as Error,
         );
       }
     } else {
@@ -82,15 +95,19 @@ export const fileUploadHandler = () => {
   };
 
   return multer({
-    storage: storage,
-    fileFilter: filterFilter,
-  }).fields([
-    { name: "image", maxCount: 3 },
-    { name: "profileImage", maxCount: 1 },
-    { name: "avatar", maxCount: 1 },
-    { name: "media", maxCount: 3 },
-    { name: "doc", maxCount: 3 },
-  ]);
+    storage,
+    fileFilter,
+    limits: {
+      fileSize: 10 * 1024 * 1024, // 10MB per file
+    },
+  });
 };
 
-export default fileUploadHandler;
+export function toUploadPath(filePath: string): string {
+  const normalized = filePath.replace(/\\/g, "/");
+  const idx = normalized.indexOf("/uploads/");
+  if (idx !== -1) {
+    return normalized.slice(idx);
+  }
+  return `/uploads/${path.basename(normalized)}`;
+}

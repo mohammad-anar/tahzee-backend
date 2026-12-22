@@ -2,15 +2,7 @@ node_modules
 dist
 .env
 .env.test
-
+uploads/*
+!uploads/.gitkeep
 /src/generated/prisma
-
-/src/generated/prisma
-
-/src/generated/prisma
-
-/src/generated/prisma
-
-/generated/prisma
-
 /generated/prisma

@@ -1,13 +1,32 @@
 enum UserRole {
     ADMIN
-    INSTRUCTOR
-    STUDENT
-    SUPPORT
+    CUSTOMER
 }
 
 enum UserStatus {
     ACTIVE
     INACTIVE
-    SUSPENDED
-    BANNED
+    BLOCKED
+}
+
+enum OrderStatus {
+    PENDING
+    CONFIRMED
+    HOLD
+    SHIPPED
+    DELIVERED
+    CANCELED
+    RETURNED
+    SCHEDULED
+}
+
+enum DeliveryZone {
+    INSIDE_DHAKA
+    OUTSIDE_DHAKA
+}
+
+enum PaymentMethod {
+    COD
+    BKASH
+    NAGAD
 }

@@ -57,8 +57,25 @@ export const getSocketIds = (id: string): string[] => {
   return Array.from(socketMap.get(id) || []);
 };
 
+export interface NewOrderNotificationPayload {
+  id: string;
+  orderNumber: string;
+  customerName: string;
+  customerPhone: string;
+  totalAmount: number;
+  createdAt: Date | string;
+}
+
+export const emitNewOrderNotification = (
+  payload: NewOrderNotificationPayload,
+) => {
+  if (!io) return;
+  io.to("admins").emit("new_order", payload);
+};
+
 export default {
   initSocket,
   getIO,
   getSocketIds,
+  emitNewOrderNotification,
 };

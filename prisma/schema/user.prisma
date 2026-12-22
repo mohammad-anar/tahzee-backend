@@ -2,17 +2,24 @@ model User {
     id                 String     @id @default(cuid())
     firstName          String?
     lastName           String?
-    email              String     @unique
-    phone              String?
+    email              String?    @unique
+    phone              String?    @unique
     passwordHash       String
     profileImage       String?
-    role               UserRole   @default(STUDENT)
+    role               UserRole   @default(CUSTOMER)
     isVerified         Boolean    @default(false)
     isDeleted          Boolean    @default(false)
-    needPasswordChange Boolean    @default(true)
+    isDemoAccount      Boolean    @default(false)
+    needPasswordChange Boolean    @default(false)
     status             UserStatus @default(ACTIVE)
+    lastOrderAt        DateTime?
     createdAt          DateTime   @default(now())
     updatedAt          DateTime   @updatedAt
+
+    addresses Address[]
+    orders    Order[]
+    reviews   Review[]
+    wishlist  Wishlist[]
 
     @@map("users")
     @@index([email])
