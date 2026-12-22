@@ -1,4 +1,6 @@
 import { Prisma } from "@prisma/client";
+import fs from "fs";
+import path from "path";
 import { StatusCodes } from "http-status-codes";
 import slugify from "slugify";
 import prisma from "../../config/prisma.js";
@@ -30,6 +32,20 @@ export const invalidateProductCaches = async (productIdOrSlug?: string) => {
     await invalidateCacheByPattern(`${CACHE_KEYS.PRODUCT_DETAIL_PREFIX}*`);
   }
 };
+
+function deleteLocalUploadFile(uploadUrl?: string | null) {
+  if (!uploadUrl || !uploadUrl.startsWith("/uploads/")) return;
+  try {
+    const relative = uploadUrl.replace(/^\/uploads\//, "");
+    const absPath = path.resolve(process.cwd(), "uploads", relative);
+    const uploadsRoot = path.resolve(process.cwd(), "uploads");
+    if (absPath.startsWith(uploadsRoot) && fs.existsSync(absPath)) {
+      fs.unlinkSync(absPath);
+    }
+  } catch {
+    // Ignore file cleanup errors
+  }
+}
 
 function computeDiscountPrice(price: number, discountPercent = 0): number | null {
   if (!discountPercent || discountPercent <= 0) return null;
@@ -319,6 +335,23 @@ const updateProduct = async (
   });
 
   await invalidateProductCaches();
+
+  // Clean up replaced/removed local files after DB update succeeds
+  if (data.primaryImage1 && data.primaryImage1 !== existing.primaryImage1) {
+    deleteLocalUploadFile(existing.primaryImage1);
+  }
+  if (data.primaryImage2 && data.primaryImage2 !== existing.primaryImage2) {
+    deleteLocalUploadFile(existing.primaryImage2);
+  }
+  if (data.galleryImages !== undefined) {
+    const keptSet = new Set(data.galleryImages);
+    for (const oldImg of existing.galleryImages) {
+      if (!keptSet.has(oldImg)) {
+        deleteLocalUploadFile(oldImg);
+      }
+    }
+  }
+
   return updated;
 };
 
@@ -329,6 +362,11 @@ const deleteProduct = async (id: string) => {
   }
 
   await prisma.product.delete({ where: { id } });
+  deleteLocalUploadFile(existing.primaryImage1);
+  deleteLocalUploadFile(existing.primaryImage2);
+  for (const img of existing.galleryImages) {
+    deleteLocalUploadFile(img);
+  }
   await invalidateProductCaches();
   return { id };
 };
