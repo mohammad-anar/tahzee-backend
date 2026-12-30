@@ -17,16 +17,16 @@ async function bootstrap() {
     // Seed default super admin
     await seedSuperAdmin();
 
-    // Connect to Redis
-    await connectRedis();
-
-    // Start HTTP server
+    // Start HTTP server without blocking on Redis
     server = app.listen(env.port, () => {
       console.log(`🚀 Server running on http://localhost:${env.port}`);
     });
 
     // Initialize Socket.io
     initSocket(server);
+
+    // Connect to Redis in the background (app falls back gracefully if unavailable)
+    void connectRedis();
   } catch (error) {
     console.error("Error during server startup:", error);
     process.exit(1);
