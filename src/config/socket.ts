@@ -1,13 +1,20 @@
 import colors from "colors";
 import { Server, Socket } from "socket.io";
+import env from "./env.js";
 
 let io: Server | null = null;
 const socketMap: Map<string, Set<string>> = new Map();
 
 export const initSocket = (server: any) => {
+  const allowAllOrigins =
+    env.cors_origins.length === 0 || env.cors_origins.includes("*");
+
   io = new Server(server, {
     pingTimeout: 60000,
-    cors: { origin: "*" },
+    cors: {
+      origin: allowAllOrigins ? true : env.cors_origins,
+      credentials: true,
+    },
   });
 
   io.on("connection", (socket: Socket) => {

@@ -8,7 +8,8 @@ import { errorHandler, notFoundHandler } from "./middleware/error.middleware.js"
 import { slidingWindowRateLimit } from "./middleware/rateLimit.middleware.js";
 
 const app: Application = express();
-const corsOrigins = env.cors_origin || "*";
+const allowAllOrigins =
+  env.cors_origins.length === 0 || env.cors_origins.includes("*");
 
 app.set("trust proxy", true);
 
@@ -16,11 +17,17 @@ app.use(compression());
 
 app.use(
   cors({
-    origin: corsOrigins.includes(",")
-      ? corsOrigins.split(",").map((origin) => origin.trim())
-      : corsOrigins === "*"
-      ? "*"
-      : [corsOrigins],
+    origin: allowAllOrigins
+      ? true
+      : (origin, callback) => {
+          // Allow non-browser / server-to-server requests with no Origin header
+          if (!origin) return callback(null, true);
+          const normalized = origin.replace(/\/+$/, "");
+          if (env.cors_origins.includes(normalized)) {
+            return callback(null, true);
+          }
+          return callback(null, false);
+        },
     credentials: true,
   }),
 );
