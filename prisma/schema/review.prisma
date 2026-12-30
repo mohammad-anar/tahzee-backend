@@ -1,10 +1,10 @@
 model Review {
-    id         String   @id @default(cuid())
+    id         String   @id @default(cuid()) @map("_id")
     userId     String
     productId  String
     orderId    String?
     rating     Int
-    comment    String   @db.Text
+    comment    String
     showOnHome Boolean  @default(false)
     createdAt  DateTime @default(now())
     updatedAt  DateTime @updatedAt

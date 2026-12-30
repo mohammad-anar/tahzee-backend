@@ -1,11 +1,11 @@
 model Order {
-    id                String        @id @default(cuid())
+    id                String        @id @default(cuid()) @map("_id")
     orderNumber       String        @unique
     userId            String
     customerName      String
     customerPhone     String
     customerEmail     String?
-    shippingAddress   String        @db.Text
+    shippingAddress   String
     deliveryZone      DeliveryZone  @default(INSIDE_DHAKA)
     deliveryCharge    Float
     subtotal          Float
@@ -23,7 +23,6 @@ model Order {
     reviews Review[]
 
     @@map("orders")
-    @@index([orderNumber])
     @@index([userId])
     @@index([status])
     @@index([customerPhone])
@@ -31,7 +30,7 @@ model Order {
 }
 
 model OrderItem {
-    id         String @id @default(cuid())
+    id         String @id @default(cuid()) @map("_id")
     orderId    String
     productId  String
     title      String

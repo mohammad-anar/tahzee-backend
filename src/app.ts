@@ -47,7 +47,16 @@ app.use(
 // API Router
 app.use("/api/v1", routes);
 
-// Health check route
+// Health check routes
+app.get("/api/health", (_req: Request, res: Response) => {
+  res.status(200).json({
+    status: "ok",
+    environment: env.node_env,
+    uptime: process.uptime().toFixed(2) + " sec",
+    timeStamp: new Date().toISOString(),
+  });
+});
+
 app.get("/", (_req: Request, res: Response) => {
   res.send({
     message: "Tahzee E-Commerce API Server is running...",

@@ -67,7 +67,7 @@ const buildTokens = (user: {
 
 const registerUser = async (payload: IRegisterUser) => {
   if (payload.email) {
-    const existingEmail = await prisma.user.findUnique({
+    const existingEmail = await prisma.user.findFirst({
       where: { email: payload.email },
     });
     if (existingEmail) {
@@ -76,7 +76,7 @@ const registerUser = async (payload: IRegisterUser) => {
   }
 
   if (payload.phone) {
-    const existingPhone = await prisma.user.findUnique({
+    const existingPhone = await prisma.user.findFirst({
       where: { phone: payload.phone },
     });
     if (existingPhone) {
@@ -206,7 +206,7 @@ const changePassword = async (userId: string, payload: IChangePassword) => {
 };
 
 const forgotPassword = async (payload: IForgotPassword) => {
-  const user = await prisma.user.findUnique({
+  const user = await prisma.user.findFirst({
     where: { email: payload.email },
   });
 

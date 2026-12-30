@@ -1,5 +1,5 @@
 model Category {
-    id            String        @id @default(cuid())
+    id            String        @id @default(cuid()) @map("_id")
     name          String
     slug          String        @unique
     isActive      Boolean       @default(true)
@@ -12,12 +12,11 @@ model Category {
     products      Product[]
 
     @@map("categories")
-    @@index([slug])
     @@index([isActive, showInNav])
 }
 
 model SubCategory {
-    id         String   @id @default(cuid())
+    id         String   @id @default(cuid()) @map("_id")
     name       String
     slug       String   @unique
     categoryId String
@@ -31,7 +30,6 @@ model SubCategory {
     products Product[]
 
     @@map("sub_categories")
-    @@index([slug])
     @@index([categoryId])
     @@index([isActive, showInNav])
 }

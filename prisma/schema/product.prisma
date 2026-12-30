@@ -1,8 +1,8 @@
 model Product {
-    id              String   @id @default(cuid())
+    id              String   @id @default(cuid()) @map("_id")
     title           String
     slug            String   @unique
-    description     String   @db.Text
+    description     String
     price           Float
     discountPercent Float    @default(0)
     discountPrice   Float?
@@ -13,7 +13,7 @@ model Product {
     subCategoryId   String?
     isActive        Boolean  @default(true)
     soldCount       Int      @default(0)
-    shippingNote    String?  @db.Text
+    shippingNote    String?
     createdAt       DateTime @default(now())
     updatedAt       DateTime @updatedAt
 
@@ -25,14 +25,13 @@ model Product {
     wishlist    Wishlist[]
 
     @@map("products")
-    @@index([slug])
     @@index([categoryId])
     @@index([subCategoryId])
     @@index([isActive, soldCount])
 }
 
 model ProductSize {
-    id        String  @id @default(cuid())
+    id        String  @id @default(cuid()) @map("_id")
     productId String
     size      String
     stock     Int     @default(0)

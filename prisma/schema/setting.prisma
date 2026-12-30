@@ -1,5 +1,5 @@
 model SiteSetting {
-    id                 String   @id @default("default")
+    id                 String   @id @default("default") @map("_id")
     insideDhakaCharge  Float    @default(70)
     outsideDhakaCharge Float    @default(130)
     codEnabled         Boolean  @default(true)
@@ -11,7 +11,7 @@ model SiteSetting {
 }
 
 model BlockedIp {
-    id         String   @id @default(cuid())
+    id         String   @id @default(cuid()) @map("_id")
     ipAddress  String   @unique
     deviceInfo String?
     reason     String?
@@ -23,12 +23,12 @@ model BlockedIp {
 }
 
 model Address {
-    id           String       @id @default(cuid())
+    id           String       @id @default(cuid()) @map("_id")
     userId       String
     label        String?
     fullName     String
     phone        String
-    address      String       @db.Text
+    address      String
     city         String?
     deliveryZone DeliveryZone @default(INSIDE_DHAKA)
     isDefault    Boolean      @default(false)
@@ -42,7 +42,7 @@ model Address {
 }
 
 model Wishlist {
-    id        String   @id @default(cuid())
+    id        String   @id @default(cuid()) @map("_id")
     userId    String
     productId String
     createdAt DateTime @default(now())

@@ -51,7 +51,12 @@ export const errorHandler = (
   else if (err instanceof Prisma.PrismaClientKnownRequestError) {
     if (err.code === "P2002") {
       statusCode = StatusCodes.CONFLICT;
-      const target = (err.meta?.target as string[]) || [];
+      const rawTarget = err.meta?.target;
+      const target = Array.isArray(rawTarget)
+        ? rawTarget.map(String)
+        : rawTarget
+        ? [String(rawTarget)]
+        : [];
       message = `Duplicate value for unique field: ${target.join(", ")}`;
       errorMessages = [{ path: target.join(", "), message }];
     } else if (err.code === "P2025") {

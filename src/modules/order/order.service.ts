@@ -83,7 +83,7 @@ const createOrder = async (
   // Resolve or create user (demo account for phone checkout)
   let user = context.userId
     ? await prisma.user.findUnique({ where: { id: context.userId } })
-    : await prisma.user.findUnique({
+    : await prisma.user.findFirst({
         where: { phone: payload.customerPhone },
       });
 
